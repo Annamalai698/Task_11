@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Product Catalog System</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+        }
+        .hidden {
+            display: none;
+        }
+        table {
+            border-collapse: collapse;
+            width: 100%;
+            margin-top: 20px;
+        }
+        th, td {
+            border: 1px solid black;
+            padding: 8px;
+        }
+        th {
+            background-color: #f2f2f2;
+        }
+        button {
+            margin-right: 10px;
+        }
+    </style>
+</head>
+<body>
+
+<h2>Product Catalog System</h2>
+
+<!-- MAIN BUTTONS -->
+<button onclick="showAddProduct()">Add Product</button>
+<button onclick="showProductCatalog()">Product Catalog</button>
+
+<hr>
+
+<!-- ADD PRODUCT FORM (HIDDEN INITIALLY) -->
+<div id="addProductForm" class="hidden">
+    <h3>Add Product</h3>
+
+    <label>Product ID:</label><br>
+    <input type="number" id="productId"><br><br>
+
+    <label>Product Name:</label><br>
+    <input type="text" id="productName"><br><br>
+
+    <label>Product Price:</label><br>
+    <input type="number" id="productPrice"><br><br>
+
+    <label>Product Category:</label><br>
+    <input type="text" id="productCategory"><br><br>
+
+    <button onclick="saveProduct()">Save</button>
+</div>
+
+<!-- PRODUCT TABLE (HIDDEN INITIALLY) -->
+<div id="productTableDiv" class="hidden">
+    <h3>Product Catalog</h3>
+
+    <table>
+        <thead>
+        <tr>
+            <th>ID</th>
+            <th>Name</th>
+            <th>Price</th>
+            <th>Category</th>
+        </tr>
+        </thead>
+        <tbody id="productTableBody"></tbody>
+    </table>
+</div>
+
+<script>
+    const BASE_URL = "http://localhost:8080/product";
+
+    // 👉 SHOW ADD PRODUCT FORM
+    function showAddProduct() {
+        document.getElementById("addProductForm").classList.remove("hidden");
+        document.getElementById("productTableDiv").classList.add("hidden");
+    }
+
+    // 👉 SHOW PRODUCT CATALOG + CALL GET API
+    function showProductCatalog() {
+        document.getElementById("productTableDiv").classList.remove("hidden");
+        document.getElementById("addProductForm").classList.add("hidden");
+        getAllProducts();
+    }
+
+    // 👉 SAVE PRODUCT API CALL
+    function saveProduct() {
+        const product = {
+            productId: document.getElementById("productId").value,
+            productName: document.getElementById("productName").value,
+            productPrice: document.getElementById("productPrice").value,
+            productCategory: document.getElementById("productCategory").value
+        };
+
+        fetch(`${BASE_URL}/save`, {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify(product)
+        })
+        .then(res => res.json())
+        .then(() => {
+            alert("Product saved successfully");
+            clearForm();
+        })
+        .catch(err => {
+            console.error(err);
+            alert("Error saving product");
+        });
+    }
+
+    // 👉 GET ALL PRODUCTS API CALL
+    function getAllProducts() {
+        fetch(`${BASE_URL}/getAll`)
+            .then(res => res.json())
+            .then(products => {
+                const tableBody = document.getElementById("productTableBody");
+                tableBody.innerHTML = "";
+
+                products.forEach(p => {
+                    tableBody.innerHTML += `
+                        <tr>
+                            <td>${p.productId}</td>
+                            <td>${p.productName}</td>
+                            <td>${p.productPrice}</td>
+                            <td>${p.productCategory}</td>
+                        </tr>
+                    `;
+                });
+            })
+            .catch(err => console.error(err));
+    }
+
+    function clearForm() {
+        document.getElementById("productId").value = "";
+        document.getElementById("productName").value = "";
+        document.getElementById("productPrice").value = "";
+        document.getElementById("productCategory").value = "";
+    }
+</script>
+
+</body>
+</html>
